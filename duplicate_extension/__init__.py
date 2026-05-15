@@ -4,6 +4,9 @@ from fman.url import as_human_readable, basename, dirname
 from subprocess import Popen
 import os.path
 import re
+from datetime import date
+
+DATE_PREFIX_RE = re.compile(r'^(\d{4})([_\-.])(\d{2})\2(\d{2})(?=[_\-.]|$)')
 
 class Duplicate(DirectoryPaneCommand):
 	def _get_filename_parts(self, path):
@@ -20,6 +23,24 @@ class Duplicate(DirectoryPaneCommand):
 		pattern_type: 'version', 'underscore_number', 'trailing_number', 'leading_number_underscore', 'leading_number_no_underscore', 'pure_number', 'no_number'
 		"""
 		name, ext = self._get_filename_parts(path)
+
+		# check if filename starts with a date prefix (e.g., "2026_05_14_foo", "2026-05-14-foo", "2026.05.14")
+		date_match = DATE_PREFIX_RE.match(name)
+		if date_match:
+			year = int(date_match.group(1))
+			separator = date_match.group(2)
+			month = int(date_match.group(3))
+			day = int(date_match.group(4))
+			try:
+				date(year, month, day)
+				remainder = name[date_match.end():]
+				# strip leading separator from remainder (it was the one after DD)
+				if remainder.startswith(separator):
+					remainder = remainder[len(separator):]
+				return ('date_prefix', remainder, 0, 0, ext, separator)
+			except ValueError:
+				pass  # invalid date, fall through to normal logic
+
 		name_split = name.split("_")
 		last_element = name_split[-1]
 
@@ -100,6 +121,16 @@ class Duplicate(DirectoryPaneCommand):
 				candidate = str(current_number).zfill(digit_length) + base_pattern
 			elif pattern_type == 'pure_number':
 				candidate = str(current_number).zfill(digit_length)
+			elif pattern_type == 'date_prefix':
+				today_str = date.today().strftime('%Y' + v_prefix + '%m' + v_prefix + '%d')
+				if current_number == 0:
+					candidate = today_str if not base_pattern else today_str + v_prefix + base_pattern
+				else:
+					suffix = "_" + str(current_number).zfill(2)
+					if not base_pattern:
+						candidate = today_str + suffix
+					else:
+						candidate = today_str + v_prefix + base_pattern + suffix
 			else:
 				candidate = base_pattern + "_copy"
 
@@ -154,7 +185,25 @@ class Duplicate(DirectoryPaneCommand):
 		for key, file_list in pattern_groups.items():
 			pattern_type, base_pattern, ext, digit_length, v_prefix = key
 
-			if pattern_type == 'no_number':
+			if pattern_type == 'date_prefix':
+				# Date-prefix files get today's date; on collision append _01, _02, ...
+				base_path = dirname(file_list[0][0])
+
+				available_names = self._find_next_available_filenames(
+					base_path,
+					base_pattern,
+					0,  # 0 = bare today's date; finder bumps to 1,2,... on collision
+					len(file_list),
+					0,
+					ext,
+					'date_prefix',
+					v_prefix  # separator
+				)
+
+				for i, (path, _) in enumerate(file_list):
+					if i < len(available_names):
+						path_to_target[path] = available_names[i]
+			elif pattern_type == 'no_number':
 				# Files without numbers get _01, _02, etc. with leading zero
 				# Get directory URL for checking existing files
 				base_path = dirname(file_list[0][0])

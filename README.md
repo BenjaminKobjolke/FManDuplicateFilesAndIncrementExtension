@@ -41,7 +41,20 @@ The plugin intelligently detects and increments numbers in various filename patt
 **Note:** Trailing numbers take priority over leading numbers. For example:
 - `01_test_05.jpg` → `01_test_06.jpg` (increments the trailing 05, not the leading 01)
 
-### 5. Files without numbers
+### 5. Files starting with a date prefix
+Files whose name begins with a `YYYY[sep]MM[sep]DD` date (separators: `_`, `-`, or `.`) are **stamped with today's date** instead of having a number incremented.
+
+- `2026_05_14_GEZ_Abmeldung.doc` → `2026_05_15_GEZ_Abmeldung.doc` (today = 2026-05-15)
+- `2026-05-14-notes.txt` → `2026-05-15-notes.txt`
+- `2026.05.14.log` → `2026.05.15.log`
+
+The separator from the source filename is preserved. The date must be valid (`2026_13_40_foo` falls through to normal leading-number logic).
+
+**Collision handling:** if the target with today's date already exists, `_01`, `_02`, … is appended:
+- Duplicating `2026_05_15_GEZ_Abmeldung.doc` on 2026-05-15 → `2026_05_15_GEZ_Abmeldung_01.doc`
+- Duplicating again → `2026_05_15_GEZ_Abmeldung_02.doc`
+
+### 6. Files without numbers
 - `document.txt` → `document_copy.txt`
 
 ## Multiple File Selection
