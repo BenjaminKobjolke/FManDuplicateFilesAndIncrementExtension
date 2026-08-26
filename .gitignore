@@ -1,2 +1,4 @@
-.claude
-claude-plans
+.claude/
+claude-plans/
+__pycache__/
+/PLAN_*.md
