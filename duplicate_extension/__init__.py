@@ -1,5 +1,6 @@
-from fman import DirectoryPaneCommand, DirectoryPane, ApplicationCommand, show_alert, FMAN_VERSION, DirectoryPaneListener, load_json, save_json, show_prompt, YES, NO
-from fman.fs import copy, move, exists
+from fman import DirectoryPaneCommand, DirectoryPane, ApplicationCommand, show_alert, FMAN_VERSION, DirectoryPaneListener, load_json, save_json, show_prompt, YES, NO, submit_task
+from fman.fs import move, exists
+from core.fileoperations import CopyFiles
 from fman.url import as_human_readable, basename, dirname
 from subprocess import Popen
 import os.path
@@ -269,7 +270,9 @@ class Duplicate(DirectoryPaneCommand):
 					show_alert("File already exists " + basename(copypath))
 					continue
 
-				copy(path, copypath)
+				# A task with a progress dialog: fman.fs.copy runs silently, so
+				# a large folder looked finished while it was still copying.
+				submit_task(CopyFiles([path], base_path, target_name + ext))
 
 		self.pane.clear_selection() 
 			
