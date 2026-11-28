@@ -1,0 +1,13 @@
+{
+  "rules": {
+    "COMMON_RULES.md": 19,
+    "PYTHON_RULES.md": 10,
+    "project_type/PYTHON_DESKTOP_PLUGIN.md": 1,
+    "implementation_flow_addons/graphify.md": 15,
+    "IMPLEMENTATION_FLOW.md": 25,
+    "implementation_flow_addons/graphify_flow.md": 2
+  },
+  "delegation": "codex",
+  "pointerVersion": 3,
+  "pluginRoot": "C:\\Users\\XIDA\\.claude\\plugins\\cache\\claude-coding-rules\\coding-rules\\1.19.0"
+}
