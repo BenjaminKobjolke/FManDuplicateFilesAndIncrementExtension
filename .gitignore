@@ -2,3 +2,10 @@
 claude-plans/
 __pycache__/
 /PLAN_*.md
+tickets/
+HANDOFF.md
+PLAN.md
+graphify-out/
+tmp/commit_msg.tmp
+code_analysis_results/
+.reasonix/
