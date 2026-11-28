@@ -1,5 +1,10 @@
 {
-  "analysis_commands": [],
+  "analysis_commands": [
+    "tools\\analyze_changed_and_new_files.bat"
+  ],
+  "analysis_command_kinds": {
+    "tools\\analyze_changed_and_new_files.bat": "code_quality"
+  },
   "analysis_commands_seen": {
     "scripts": [
       "graphify_update.bat"
@@ -8,5 +13,10 @@
   },
   "analysis_tests_answered": true,
   "analysis_code_quality_answered": true,
-  "project_id": 12415
+  "project_id": 12415,
+  "analysis_command_states": {
+    "tools\\analyze_changed_and_new_files.bat": {
+      "code_quality": "green"
+    }
+  }
 }
