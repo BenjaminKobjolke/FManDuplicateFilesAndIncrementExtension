@@ -65,14 +65,27 @@ REM Report directed flag + node count of the LIVE root graph (should be directed
 if exist "graphify-out\.graphify_python" (
   set /p GPY2=<graphify-out\.graphify_python
   "!GPY2!" -c "import json;d=json.load(open('graphify-out/graph.json',encoding='utf-8'));print('directed:',d.get('directed'),'  nodes:',len(d.get('nodes',[])))"
+  set "PYTHON_EXIT=!ERRORLEVEL!"
+  if not "!PYTHON_EXIT!"=="0" (
+    echo ERROR: graph inspection failed with exit code !PYTHON_EXIT!.
+    popd
+    endlocal & exit /b !PYTHON_EXIT!
+  )
 )
 echo.
 echo --- god nodes (top 5) ---
 "%GRAPHIFY%" god-nodes --top 5
+set "GOD_NODES_EXIT=!ERRORLEVEL!"
+if not "!GOD_NODES_EXIT!"=="0" (
+  echo ERROR: graphify god-nodes failed with exit code !GOD_NODES_EXIT!.
+  popd
+  endlocal & exit /b !GOD_NODES_EXIT!
+)
 echo.
 echo --- sample query ---
 REM --context call: follow call edges; a question mentioning "modules" otherwise gets import context and may show only one node.
 "%GRAPHIFY%" query "What are the main modules and how do they connect?" --context call
+set "QUERY_EXIT=!ERRORLEVEL!"
 
 popd
-endlocal
+endlocal & exit /b %QUERY_EXIT%

@@ -1,12 +1,17 @@
 {
   "analysis_commands": [
-    "tools\\analyze_changed_and_new_files.bat"
+    "tools\\analyze_changed_and_new_files.bat",
+    "tools\\analyze_code.bat"
   ],
   "analysis_command_kinds": {
     "tools\\analyze_changed_and_new_files.bat": "code_quality"
   },
   "analysis_commands_seen": {
     "scripts": [
+      "analyze_changed_and_new_files.bat",
+      "analyze_code.bat",
+      "analyze_code_config.bat",
+      "analyze_code_config.example.bat",
       "graphify_update.bat"
     ],
     "tests": false
@@ -16,6 +21,9 @@
   "project_id": 12415,
   "analysis_command_states": {
     "tools\\analyze_changed_and_new_files.bat": {
+      "code_quality": "green"
+    },
+    "tools\\analyze_code.bat": {
       "code_quality": "green"
     }
   },
